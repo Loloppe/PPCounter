@@ -2,6 +2,7 @@
 using CountersPlus.Utils;
 using PPCounter.Utilities;
 using System;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace PPCounter.Counters
@@ -13,12 +14,12 @@ namespace PPCounter.Counters
             return PPCounter._hitbloqIcon;
         }
 
-        public bool IsActive(Structs.SongID songID)
+        public Task<bool> IsActive(Structs.SongID songID)
         {
-            return false;
+            return Task.FromResult(false);
         }
 
-        public void InitData(Structs.SongID songID, GameplayModifiersModelSO gameplayModifiersModelSO, GameplayModifiers gameplayModifiers, Structs.Leaderboards leaderboards)
+        public Task InitData(Structs.SongID songID, GameplayModifiersModelSO gameplayModifiersModelSO, GameplayModifiers gameplayModifiers, Structs.Leaderboards leaderboards)
         {
             throw new NotImplementedException();
         }

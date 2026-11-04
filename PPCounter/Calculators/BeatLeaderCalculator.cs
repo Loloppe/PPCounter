@@ -12,13 +12,15 @@ namespace PPCounter.Calculators
 {
     internal class BeatLeaderCalculator
     {
+        private static readonly HttpClient _client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+
         private string _leaderboardId;
 
         private List<Point> _ppCurve;
         private float[] _ppSlopes;
         private float _stars;
 
-        public void SetCurve(GameplayModifiers modifiers)
+        public Task SetCurve(GameplayModifiers modifiers)
         {
             var codes = new List<string>();
 
@@ -33,10 +35,10 @@ namespace PPCounter.Calculators
             if (modifiers.proMode) codes.Add("PM");
             if (modifiers.smallCubes) codes.Add("SC");
 
-            LoadCurve(codes);
+            return LoadCurve(codes);
         }
 
-        public void SetCurve(List<string> modifiers)
+        public Task SetCurve(List<string> modifiers)
         {
             var codes = new List<string>();
 
@@ -44,16 +46,21 @@ namespace PPCounter.Calculators
             else if (modifiers.Contains("Super Fast")) codes.Add("SF");
             else if (modifiers.Contains("Slower")) codes.Add("SS");
 
-            LoadCurve(codes);
+            return LoadCurve(codes);
         }
 
-        private void LoadCurve(List<string> modifiers)
+        private async Task LoadCurve(List<string> modifiers)
         {
             _ppCurve = null;
             _ppSlopes = null;
             _stars = 0;
 
-            var curve = GetCurve(modifiers).ConfigureAwait(false).GetAwaiter().GetResult();
+            if (_leaderboardId == null)
+            {
+                return;
+            }
+
+            var curve = await GetCurve(modifiers).ConfigureAwait(false);
             if (curve?.points == null || curve.points.Count < 2)
             {
                 return;
@@ -69,8 +76,11 @@ namespace PPCounter.Calculators
             try
             {
                 string url = "https://api.beatleader.com/pp/curve?leaderboardId=" + _leaderboardId + "&modifiers=" + string.Join(",", modifiers);
-                using HttpClient client = new HttpClient();
-                using HttpResponseMessage res = await client.GetAsync(url).ConfigureAwait(false);
+                using HttpResponseMessage res = await _client.GetAsync(url).ConfigureAwait(false);
+                if (!res.IsSuccessStatusCode)
+                {
+                    return null;
+                }
                 using HttpContent content = res.Content;
                 var str = await content.ReadAsStringAsync().ConfigureAwait(false);
                 if (str != null)
@@ -98,8 +108,11 @@ namespace PPCounter.Calculators
                 _leaderboardId = null;
 
                 string url = "https://api.beatleader.com/leaderboards/hash/" + songID.id;
-                using HttpClient client = new HttpClient();
-                using HttpResponseMessage res = await client.GetAsync(url).ConfigureAwait(false);
+                using HttpResponseMessage res = await _client.GetAsync(url).ConfigureAwait(false);
+                if (!res.IsSuccessStatusCode)
+                {
+                    return false;
+                }
                 using HttpContent content = res.Content;
                 var str = await content.ReadAsStringAsync().ConfigureAwait(false);
                 if (str != null)

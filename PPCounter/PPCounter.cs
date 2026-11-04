@@ -5,6 +5,7 @@ using PPCounter.Data;
 using PPCounter.Settings;
 using PPCounter.Utilities;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 using Zenject;
@@ -25,6 +26,7 @@ namespace PPCounter
 
         private SongID songID;
         private bool init = false;
+        private bool _destroyed = false;
 
         private bool _failed = false;
 
@@ -68,12 +70,24 @@ namespace PPCounter
 
             SortPPCounters();
 
-            foreach (var ppCounter in _ppCounters)
+            relativeScoreAndImmediateRank.relativeScoreOrImmediateRankDidChangeEvent += ScoreUpdated;
+
+            // Start every check up front so web requests run in parallel, then add counters in preferred order as they resolve
+            var activeChecks = _ppCounters.Select(c => c.IsActive(songID)).ToList();
+
+            for (int i = 0; i < _ppCounters.Count; i++)
             {
-                if (ppCounter.IsActive(songID))
+                var ppCounter = _ppCounters[i];
+                if (await activeChecks[i])
                 {
-                    ppCounter.InitData(songID, gameplayModifiersModelSO, gameplayModifiers, ppData.Curves);
+                    await ppCounter.InitData(songID, gameplayModifiersModelSO, gameplayModifiers, ppData.Curves);
+                    if (_destroyed)
+                    {
+                        return;
+                    }
+
                     ppCounter.InitCounter(CanvasUtility, Settings, _activeCounters.Count);
+                    ppCounter.UpdateCounter(relativeScoreAndImmediateRank.relativeScore, _failed);
                     _activeCounters.Add(ppCounter);
 
                     if (_activeCounters.Count >= PluginSettings.Instance.maxCounters)
@@ -82,14 +96,6 @@ namespace PPCounter
                     }
                 }
             }
-
-            if (_activeCounters.Count == 0)
-            {
-                return;
-            }
-
-            relativeScoreAndImmediateRank.relativeScoreOrImmediateRankDidChangeEvent += ScoreUpdated;
-            ScoreUpdated();
         }
 
         private void ScoreUpdated()
@@ -103,6 +109,7 @@ namespace PPCounter
 
         public override void CounterDestroy()
         {
+            _destroyed = true;
             relativeScoreAndImmediateRank.relativeScoreOrImmediateRankDidChangeEvent -= ScoreUpdated;
         }
 

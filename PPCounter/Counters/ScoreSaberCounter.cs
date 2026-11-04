@@ -6,6 +6,7 @@ using PPCounter.Data;
 using PPCounter.Settings;
 using PPCounter.Utilities;
 using System.Globalization;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using Zenject;
@@ -23,10 +24,11 @@ namespace PPCounter.Counters
         private ImageView _image;
         private TMP_Text _text;
 
-        public void InitData(SongID songID, GameplayModifiersModelSO gameplayModifiersModelSO, GameplayModifiers gameplayModifiers, Leaderboards leaderboards)
+        public Task InitData(SongID songID, GameplayModifiersModelSO gameplayModifiersModelSO, GameplayModifiers gameplayModifiers, Leaderboards leaderboards)
         {
             _songID = songID;
             ssUtils.SetCurve(leaderboards.ScoreSaber, songID, gameplayModifiersModelSO, gameplayModifiers);
+            return Task.CompletedTask;
         }
 
         public void InitCounter(CanvasUtility canvasUtility, CustomConfigModel settings, int counterIndex)
@@ -56,9 +58,9 @@ namespace PPCounter.Counters
             return PPCounter._scoreSaberIcon;
         }
 
-        public bool IsActive(SongID songID)
+        public Task<bool> IsActive(SongID songID)
         {
-            return ssData.IsRanked(songID);
+            return Task.FromResult(ssData.IsRanked(songID));
         }
     }
 }

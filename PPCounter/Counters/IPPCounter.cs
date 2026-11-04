@@ -1,5 +1,6 @@
 ﻿using CountersPlus.Custom;
 using CountersPlus.Utils;
+using System.Threading.Tasks;
 using UnityEngine;
 using static PPCounter.Utilities.Structs;
 
@@ -7,7 +8,7 @@ namespace PPCounter.Counters
 {
     internal interface IPPCounter
     {
-        public void InitData(SongID songID, GameplayModifiersModelSO gameplayModifiersModelSO, GameplayModifiers gameplayModifiers, Leaderboards leaderboards);
+        public Task InitData(SongID songID, GameplayModifiersModelSO gameplayModifiersModelSO, GameplayModifiers gameplayModifiers, Leaderboards leaderboards);
 
         public void InitCounter(CanvasUtility canvasUtility, CustomConfigModel settings, int counterIndex);
 
@@ -15,6 +16,6 @@ namespace PPCounter.Counters
 
         public Sprite GetIcon();
 
-        public bool IsActive(SongID songID);
+        public Task<bool> IsActive(SongID songID);
     }
 }

@@ -21,6 +21,8 @@ namespace PPCounter.UI
         public static string hash = null;
         public static BeatmapDifficulty difficulty;
 
+        private int _requestId = 0;
+
         public void Initialize()
         {
             GameplaySetup.Instance.AddTab("PPCounter", "PPCounter.UI.ppview.bsml", this, MenuType.Solo);
@@ -67,8 +69,10 @@ namespace PPCounter.UI
         public string PP { get; set; } = "pp";
 
         [UIAction("pp_clicked")]
-        public void PP_Clicked()
+        public async void PP_Clicked()
         {
+            int requestId = ++_requestId;
+
             if (hash == null)
             {
                 SFS = "SFS:";
@@ -92,13 +96,24 @@ namespace PPCounter.UI
             SongID songID = new SongID(hash, difficulty);
 
             BeatLeaderCalculator beatLeaderUtils = new BeatLeaderCalculator();
-            if (beatLeaderUtils.GetData(songID).ConfigureAwait(false).GetAwaiter().GetResult())
+            bool ranked = await beatLeaderUtils.GetData(songID);
+            if (requestId != _requestId)
+            {
+                return;
+            }
+
+            if (ranked)
             {
                 try
                 {
                     foreach(string modifier in SpeedModifiers)
                     {
-                        beatLeaderUtils.SetCurve(new List<string>() { modifier });
+                        await beatLeaderUtils.SetCurve(new List<string>() { modifier });
+                        if (requestId != _requestId)
+                        {
+                            return;
+                        }
+
                         var star = Math.Round(beatLeaderUtils.GetStars(), 2);
                         var text = beatLeaderUtils.CalculatePP(Accuracy / 100);
                         var ppString = text.ToString($"F{PluginSettings.Instance.decimalPrecision}", CultureInfo.InvariantCulture);

@@ -5,6 +5,7 @@ using PPCounter.Calculators;
 using PPCounter.Settings;
 using PPCounter.Utilities;
 using System.Globalization;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using Zenject;
@@ -26,14 +27,14 @@ namespace PPCounter.Counters
             return PPCounter._beatLeaderIcon;
         }
 
-        public bool IsActive(Structs.SongID songID)
+        public Task<bool> IsActive(Structs.SongID songID)
         {
-            return beatLeaderUtils.GetData(songID).ConfigureAwait(false).GetAwaiter().GetResult();
+            return beatLeaderUtils.GetData(songID);
         }
 
-        public void InitData(Structs.SongID songID, GameplayModifiersModelSO gameplayModifiersModelSO, GameplayModifiers gameplayModifiers, Structs.Leaderboards leaderboards)
+        public Task InitData(Structs.SongID songID, GameplayModifiersModelSO gameplayModifiersModelSO, GameplayModifiers gameplayModifiers, Structs.Leaderboards leaderboards)
         {
-            beatLeaderUtils.SetCurve(gameplayModifiers);
+            return beatLeaderUtils.SetCurve(gameplayModifiers);
         }
 
         public void InitCounter(CanvasUtility canvasUtility, CustomConfigModel settings, int counterIndex)
