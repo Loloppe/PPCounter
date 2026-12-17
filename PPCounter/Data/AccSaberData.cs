@@ -26,7 +26,7 @@ namespace PPCounter.Data
             }
         }
 
-        private void GetData()
+        public void GetData()
         {
             if (!_dataInitStart)
             {

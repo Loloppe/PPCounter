@@ -20,6 +20,8 @@ namespace PPCounter.Calculators
         private float[] _ppSlopes;
         private float _stars;
 
+        public bool HasCurve => _ppCurve != null;
+
         public Task SetCurve(GameplayModifiers modifiers)
         {
             var codes = new List<string>();
@@ -43,7 +45,9 @@ namespace PPCounter.Calculators
             var codes = new List<string>();
 
             if (modifiers.Contains("Fast")) codes.Add("FS");
+            else if (modifiers.Contains("Better Fast (BFS)")) codes.Add("BFS");
             else if (modifiers.Contains("Super Fast")) codes.Add("SF");
+            else if (modifiers.Contains("Better Super Fast (BSF)")) codes.Add("BSF");
             else if (modifiers.Contains("Slower")) codes.Add("SS");
 
             return LoadCurve(codes);

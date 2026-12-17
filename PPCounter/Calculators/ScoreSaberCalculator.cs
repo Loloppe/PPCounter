@@ -31,6 +31,16 @@ namespace PPCounter.Calculators
             _slopes = CurveUtils.GetSlopes(_curve);
         }
 
+        public void SetCurveWithoutModifiers(ScoreSaber scoreSaber, SongID songID)
+        {
+            _multiplier = 1f;
+
+            songsAllowingPositiveModifiers = scoreSaber.songsAllowingPositiveModifiers.ToHashSet();
+
+            _curve = AllowedPositiveModifiers(songID) ? scoreSaber.modifierCurve : scoreSaber.standardCurve;
+            _slopes = CurveUtils.GetSlopes(_curve);
+        }
+
         public bool IsRanked(SongID songID)
         {
             return ssData.IsRanked(songID);

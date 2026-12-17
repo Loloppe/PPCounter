@@ -1,20 +1,14 @@
-﻿<settings-container>
-	<horizontal>
-		<text text='Calculate BeatLeader PP' align='Center'/>
-	</horizontal>
+﻿<vertical horizontal-fit="Unconstrained" child-control-height="true" child-expand-height="false" child-align="UpperCenter" spacing="1" pad-left="4" pad-right="4" pad-top="2">
+	<dropdown-list-setting text="Leaderboard" value="leaderboard" options="leaderboards" apply-on-change="true"/>
 	<slider-setting apply-on-change="true" value="accuracy" text="Target Accuracy"
-					min="90" max="100" increment="0.01" show-buttons='true'/>
-	<horizontal>
-		<text value="ss" text="~ss" align="Center"/>
-		<text value="normal" text="~normal" align="Center"/>
-		<text value="fs" text="~fs" align="Center"/>
-		<text value="sfs" text="~sfs" align="Center"/>
+					min="90" max="100" increment="0.01" show-buttons="true" pref-height="8"/>
+	<vertical active="~has-speed-modifiers" horizontal-fit="Unconstrained" child-expand-height="false" pref-height="8">
+		<dropdown-list-setting text="Speed Modifier" value="speed-modifier" options="speed-modifiers" apply-on-change="true"/>
+	</vertical>
+	<horizontal horizontal-fit="Unconstrained" child-expand-height="false" child-align="MiddleCenter" pref-height="7">
+		<text text="~result" align="Center"/>
 	</horizontal>
-	<horizontal>
-		<text value="ssstar" text="~ssstar" align="Center"/>
-		<text value="normalstar" text="~normalstar" align="Center"/>
-		<text value="fsstar" text="~fsstar" align="Center"/>
-		<text value="sfsstar" text="~sfsstar" align="Center"/>
+	<horizontal horizontal-fit="Unconstrained" child-expand-width="false" child-expand-height="false" child-align="MiddleCenter">
+		<button text="Calculate" on-click="calculate"/>
 	</horizontal>
-	<button text="~pp" on-click="pp_clicked" />
-</settings-container>
+</vertical>
