@@ -22,6 +22,7 @@ namespace PPCounter.Data
     // GET /api/v2/realms/{realmId}/pp-curve?leaderboardId={leaderboardId}
     public class SSRealmCurve
     {
+        // Base pp (pp at a curve multiplier of 1), not the pp for a 100% score
         public float? maxPP { get; set; }
         public float? maxScore { get; set; }
         public List<float[]> curve { get; set; }

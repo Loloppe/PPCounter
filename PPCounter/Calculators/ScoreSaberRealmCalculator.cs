@@ -102,9 +102,10 @@ namespace PPCounter.Calculators
                 _stars = leaderboard.realm.stars;
                 _modifierValues = ParseModifierValues(leaderboard.realm.modifierValues) ?? DEFAULT_MODIFIER_VALUES;
 
-                // maxPP is the pp for a 100% score without modifiers
+                // Despite its name, maxPP is the base pp (stars * pp per star), i.e. the value at a curve multiplier of 1,
+                // the same as maxPP in the v1 API. The pp for a score is maxPP * curve(accuracy).
                 _basePP = curve.maxPP > 0
-                    ? curve.maxPP.Value / CurveUtils.GetCurveMultiplier(_standardCurve, CurveUtils.GetSlopes(_standardCurve), 1f)
+                    ? curve.maxPP.Value
                     : _stars * PP_PER_STAR;
 
                 SetModifiers(null);
