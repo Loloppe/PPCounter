@@ -20,6 +20,8 @@ namespace PPCounter.Counters
         [Inject] private ScoreSaberCalculator ssUtils;
 
         private SongID _songID;
+        // Only used for realms other than the main one, which uses the cached data instead
+        private ScoreSaberRealmCalculator _realmCalculator;
 
         private ImageView _image;
         private TMP_Text _text;
@@ -27,7 +29,14 @@ namespace PPCounter.Counters
         public Task InitData(SongID songID, GameplayModifiersModelSO gameplayModifiersModelSO, GameplayModifiers gameplayModifiers, Leaderboards leaderboards)
         {
             _songID = songID;
-            ssUtils.SetCurve(leaderboards.ScoreSaber, songID, gameplayModifiersModelSO, gameplayModifiers);
+            if (_realmCalculator != null)
+            {
+                _realmCalculator.SetModifiers(gameplayModifiers);
+            }
+            else
+            {
+                ssUtils.SetCurve(leaderboards.ScoreSaber, songID, gameplayModifiersModelSO, gameplayModifiers);
+            }
             return Task.CompletedTask;
         }
 
@@ -47,7 +56,7 @@ namespace PPCounter.Counters
 
         public void UpdateCounter(float acc, bool failed = false)
         {
-            var pp = ssUtils.CalculatePP(_songID, acc, failed);
+            var pp = _realmCalculator != null ? _realmCalculator.CalculatePP(acc, failed) : ssUtils.CalculatePP(_songID, acc, failed);
 
             var ppString = pp.ToString($"F{PluginSettings.Instance.decimalPrecision}", CultureInfo.InvariantCulture);
             _text.text = $"{ppString}pp";
@@ -58,9 +67,17 @@ namespace PPCounter.Counters
             return PPCounter._scoreSaberIcon;
         }
 
-        public Task<bool> IsActive(SongID songID)
+        public async Task<bool> IsActive(SongID songID)
         {
-            return Task.FromResult(ssData.IsRanked(songID));
+            int realm = PluginSettings.Instance.scoreSaberRealm;
+            if (realm == (int) ScoreSaberRealms.Main)
+            {
+                _realmCalculator = null;
+                return ssData.IsRanked(songID);
+            }
+
+            _realmCalculator = new ScoreSaberRealmCalculator(realm);
+            return await _realmCalculator.GetData(songID) == ScoreSaberRealmCalculator.Status.Ranked;
         }
     }
 }

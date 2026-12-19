@@ -4,6 +4,7 @@ using IPA.Config.Stores;
 using PPCounter.Calculators;
 using PPCounter.Data;
 using PPCounter.Settings;
+using PPCounter.Utilities;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -68,6 +69,7 @@ namespace PPCounter.UI
             {
                 _leaderboard = value;
                 NotifyPropertyChanged(nameof(HasSpeedModifiers));
+                NotifyPropertyChanged(nameof(HasRealms));
                 ClearResult();
 
                 if (value == ACCSABER)
@@ -80,6 +82,24 @@ namespace PPCounter.UI
 
         [UIValue("has-speed-modifiers")]
         public bool HasSpeedModifiers => _leaderboard == BEATLEADER;
+
+        [UIValue("has-realms")]
+        public bool HasRealms => _leaderboard == SCORESABER;
+
+        [UIValue("realms")]
+        public List<object> Realms => SettingsUtils.ScoreSaberRealmNames;
+
+        // Shared with the mod settings, so it also changes which realm the in-game counter uses
+        [UIValue("realm")]
+        public string Realm
+        {
+            get => SettingsUtils.GetScoreSaberRealmName(PluginSettings.Instance.scoreSaberRealm);
+            set
+            {
+                PluginSettings.Instance.scoreSaberRealm = SettingsUtils.GetScoreSaberRealmId(value);
+                ClearResult();
+            }
+        }
 
         [UIValue("speed-modifier")]
         public string SpeedModifier
@@ -139,7 +159,16 @@ namespace PPCounter.UI
                         result = CalculateAccSaber(songID, _accuracy / 100);
                         break;
                     case SCORESABER:
-                        result = CalculateScoreSaber(songID, _accuracy / 100);
+                        int realm = PluginSettings.Instance.scoreSaberRealm;
+                        if (realm == (int) ScoreSaberRealms.Main)
+                        {
+                            result = CalculateScoreSaber(songID, _accuracy / 100);
+                        }
+                        else
+                        {
+                            Result = "Loading...";
+                            result = await CalculateScoreSaberRealm(songID, _accuracy / 100, realm);
+                        }
                         break;
                     default:
                         Result = "Loading...";
@@ -192,6 +221,23 @@ namespace PPCounter.UI
 
             _scoreSaberCalculator.SetCurveWithoutModifiers(curves, songID);
             return $"{Format(_scoreSaberCalculator.CalculatePP(songID, accuracy))}pp";
+        }
+
+        private async Task<string> CalculateScoreSaberRealm(SongID songID, float accuracy, int realm)
+        {
+            // Own instance, so overlapping requests and the in-game counter don't share state
+            var calculator = new ScoreSaberRealmCalculator(realm);
+            var realmName = SettingsUtils.GetScoreSaberRealmName(realm);
+            switch (await calculator.GetData(songID))
+            {
+                case ScoreSaberRealmCalculator.Status.NotRanked:
+                    return $"Not ranked on ScoreSaber {realmName}";
+                case ScoreSaberRealmCalculator.Status.Unavailable:
+                    return $"ScoreSaber {realmName} is unavailable";
+            }
+
+            var stars = calculator.Stars.ToString("F2", CultureInfo.InvariantCulture);
+            return $"{Format(calculator.CalculatePP(accuracy))}pp ({stars}⭐)";
         }
 
         private async Task<string> CalculateBeatLeader(SongID songID, float accuracy, string speedModifier)

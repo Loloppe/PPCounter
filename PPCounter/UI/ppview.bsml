@@ -1,5 +1,8 @@
 ﻿<vertical horizontal-fit="Unconstrained" child-control-height="true" child-expand-height="false" child-align="UpperCenter" spacing="1" pad-left="4" pad-right="4" pad-top="2">
 	<dropdown-list-setting text="Leaderboard" value="leaderboard" options="leaderboards" apply-on-change="true"/>
+	<vertical active="~has-realms" horizontal-fit="Unconstrained" child-expand-height="false" pref-height="8">
+		<dropdown-list-setting text="Realm" value="realm" options="realms" apply-on-change="true"/>
+	</vertical>
 	<slider-setting apply-on-change="true" value="accuracy" text="Target Accuracy"
 					min="90" max="100" increment="0.01" show-buttons="true" pref-height="8"/>
 	<vertical active="~has-speed-modifiers" horizontal-fit="Unconstrained" child-expand-height="false" pref-height="8">

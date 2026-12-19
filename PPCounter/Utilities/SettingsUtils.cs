@@ -6,6 +6,18 @@ namespace PPCounter.Utilities
 {
     static class SettingsUtils
     {
+        public static List<object> ScoreSaberRealmNames { get; } = new List<object> { ScoreSaberRealms.Main.ToString(), ScoreSaberRealms.PPv3.ToString() };
+
+        public static string GetScoreSaberRealmName(int realmId)
+        {
+            return Enum.IsDefined(typeof(ScoreSaberRealms), realmId) ? ((ScoreSaberRealms) realmId).ToString() : ScoreSaberRealms.Main.ToString();
+        }
+
+        public static int GetScoreSaberRealmId(string realmName)
+        {
+            return Enum.TryParse(realmName, out ScoreSaberRealms realm) ? (int) realm : (int) ScoreSaberRealms.Main;
+        }
+
         public static long GetPreferredOrderNumber(List<PPCounters> counterOrder)
         {
             long order = 0;

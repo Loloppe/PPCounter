@@ -39,6 +39,19 @@ namespace PPCounter.Settings
             }
         }
 
+        [UIValue("scoreSaberRealms")]
+        public List<object> scoreSaberRealms => SettingsUtils.ScoreSaberRealmNames;
+
+        [UIValue("scoreSaberRealm")]
+        public string scoreSaberRealm
+        {
+            get => SettingsUtils.GetScoreSaberRealmName(PluginSettings.Instance.scoreSaberRealm);
+            set
+            {
+                PluginSettings.Instance.scoreSaberRealm = SettingsUtils.GetScoreSaberRealmId(value);
+            }
+        }
+
         [UIValue("beatLeaderEnabled")]
         public bool beatLeaderEnabled
         {

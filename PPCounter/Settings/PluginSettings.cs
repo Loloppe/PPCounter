@@ -12,6 +12,8 @@ namespace PPCounter.Settings
         public static PluginSettings Instance { get; set; }
         public virtual bool showIcons { get; set; } = true;
         public virtual bool scoreSaberEnabled { get; set; } = true;
+        // Realm id used by the ScoreSaber API, see ScoreSaberRealms
+        public virtual int scoreSaberRealm { get; set; } = (int) ScoreSaberRealms.Main;
         public virtual bool beatLeaderEnabled { get; set; } = true;
         private bool _accSaberEnabled = true;
         public virtual bool accSaberEnabled
@@ -37,6 +39,12 @@ namespace PPCounter.Settings
         public virtual bool relativeGain { get; set; } = false;
         public virtual bool relativeGainInline { get; set; } = false;
         public virtual bool relativeGainColor { get; set; } = false;
+    }
+
+    internal enum ScoreSaberRealms
+    {
+        Main = 1,
+        PPv3 = 2
     }
 
     internal enum PPCounters
