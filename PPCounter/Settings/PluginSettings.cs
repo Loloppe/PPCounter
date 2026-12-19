@@ -8,12 +8,26 @@ namespace PPCounter.Settings
     internal class PluginSettings
     {
         public static Action OnAccSaberEnabled;
+        // Lets every menu showing the realm refresh when it's changed from another one
+        public static Action OnScoreSaberRealmChanged;
 
         public static PluginSettings Instance { get; set; }
         public virtual bool showIcons { get; set; } = true;
         public virtual bool scoreSaberEnabled { get; set; } = true;
         // Realm id used by the ScoreSaber API, see ScoreSaberRealms
-        public virtual int scoreSaberRealm { get; set; } = (int) ScoreSaberRealms.Main;
+        private int _scoreSaberRealm = (int) ScoreSaberRealms.Main;
+        public virtual int scoreSaberRealm
+        {
+            get => _scoreSaberRealm;
+            set
+            {
+                if (_scoreSaberRealm != value)
+                {
+                    _scoreSaberRealm = value;
+                    OnScoreSaberRealmChanged?.Invoke();
+                }
+            }
+        }
         public virtual bool beatLeaderEnabled { get; set; } = true;
         private bool _accSaberEnabled = true;
         public virtual bool accSaberEnabled

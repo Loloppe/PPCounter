@@ -2,7 +2,7 @@
   <increment-setting text="Decimal Precision" value="decimalPrecision" integer-only="true" min="0" max="2" increment="1" apply-on-change="true"/>
   <checkbox-setting text="Show Icons" value="showIcons" hover-hint="Show the logo for the respective services next to the pp values." apply-on-change="true"/>
   <checkbox-setting text="ScoreSaber" value="scoreSaberEnabled" hover-hint="Show ScoreSaber PP." apply-on-change="true"/>
-  <dropdown-list-setting text="ScoreSaber Realm" value="scoreSaberRealm" options="scoreSaberRealms" hover-hint="Which ScoreSaber realm to calculate PP for." apply-on-change="true"/>
+  <dropdown-list-setting text="ScoreSaber Realm" id="scoreSaberRealmSetting" value="scoreSaberRealm" options="scoreSaberRealms" hover-hint="Which ScoreSaber realm to calculate PP for." apply-on-change="true"/>
   <checkbox-setting text="BeatLeader" value="beatLeaderEnabled" hover-hint="Show BeatLeader PP." apply-on-change="true"/>
   <checkbox-setting text="AccSaber" value="accSaberEnabled" hover-hint="Show AccSaber AP." apply-on-change="true"/>
   <horizontal spacing="2">

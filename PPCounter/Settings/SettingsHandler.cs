@@ -1,5 +1,6 @@
 ﻿using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components;
+using BeatSaberMarkupLanguage.Components.Settings;
 using BeatSaberMarkupLanguage.Parser;
 using HMUI;
 using PPCounter.Utilities;
@@ -41,6 +42,28 @@ namespace PPCounter.Settings
 
         [UIValue("scoreSaberRealms")]
         public List<object> scoreSaberRealms => SettingsUtils.ScoreSaberRealmNames;
+
+        [UIComponent("scoreSaberRealmSetting")]
+        private DropDownListSetting _scoreSaberRealmSetting = null;
+
+        [UIAction("#post-parse")]
+        private void PostParse()
+        {
+            PluginSettings.OnScoreSaberRealmChanged -= RefreshScoreSaberRealm;
+            PluginSettings.OnScoreSaberRealmChanged += RefreshScoreSaberRealm;
+        }
+
+        private void RefreshScoreSaberRealm()
+        {
+            // The menu may have been destroyed without telling us
+            if (_scoreSaberRealmSetting == null)
+            {
+                PluginSettings.OnScoreSaberRealmChanged -= RefreshScoreSaberRealm;
+                return;
+            }
+
+            _scoreSaberRealmSetting.ReceiveValue();
+        }
 
         [UIValue("scoreSaberRealm")]
         public string scoreSaberRealm

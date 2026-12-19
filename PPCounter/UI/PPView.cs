@@ -1,4 +1,5 @@
 ﻿using BeatSaberMarkupLanguage.Attributes;
+using BeatSaberMarkupLanguage.Components.Settings;
 using BeatSaberMarkupLanguage.GameplaySetup;
 using IPA.Config.Stores;
 using PPCounter.Calculators;
@@ -44,10 +45,12 @@ namespace PPCounter.UI
         public void Initialize()
         {
             GameplaySetup.Instance.AddTab("PPCounter", "PPCounter.UI.ppview.bsml", this, MenuType.Solo);
+            PluginSettings.OnScoreSaberRealmChanged += OnRealmChanged;
         }
 
         public void Dispose()
         {
+            PluginSettings.OnScoreSaberRealmChanged -= OnRealmChanged;
             if (GameplaySetup.Instance != null)
             {
                 GameplaySetup.Instance.RemoveTab("PPCounter");
@@ -89,16 +92,25 @@ namespace PPCounter.UI
         [UIValue("realms")]
         public List<object> Realms => SettingsUtils.ScoreSaberRealmNames;
 
+        [UIComponent("realm-setting")]
+        private readonly DropDownListSetting _realmSetting = null;
+
         // Shared with the mod settings, so it also changes which realm the in-game counter uses
         [UIValue("realm")]
         public string Realm
         {
             get => SettingsUtils.GetScoreSaberRealmName(PluginSettings.Instance.scoreSaberRealm);
-            set
+            set => PluginSettings.Instance.scoreSaberRealm = SettingsUtils.GetScoreSaberRealmId(value);
+        }
+
+        private void OnRealmChanged()
+        {
+            // The tab is only parsed once it's opened
+            if (_realmSetting != null)
             {
-                PluginSettings.Instance.scoreSaberRealm = SettingsUtils.GetScoreSaberRealmId(value);
-                ClearResult();
+                _realmSetting.ReceiveValue();
             }
+            ClearResult();
         }
 
         [UIValue("speed-modifier")]
