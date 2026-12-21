@@ -2,7 +2,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Net;
 using UnityEngine;
 using UnityEngine.Networking;
 using static PPCounter.Utilities.Structs;
@@ -16,6 +15,10 @@ namespace PPCounter.Data
         private const string PP_FILE_NAME = "raw_pp.json";
         private const string CURVE_FILE_NAME = "curves.json";
         private const string ACCSABER_RANKED_MAPS = "maps/difficulties/all";
+        private const int MAX_ATTEMPTS = 4;
+        private const float RETRY_DELAY_SECONDS = 2f;
+        private const int TIMEOUT_SECONDS = 30;
+
         public Action<Dictionary<string, RawPPData>> OnSSDataDownloaded;
         public Action<List<AccSaberRankedMap>> OnAccSaberDataDownloaded;
         public Action<Leaderboards> OnCurvesDownloaded;
@@ -56,30 +59,43 @@ namespace PPCounter.Data
 
         IEnumerator MakeWebRequest<T>(string uri, Action<T> OnDownloadComplete)
         {
-            using (UnityWebRequest webRequest = UnityWebRequest.Get(uri))
+            for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)
             {
-                yield return webRequest.SendWebRequest();
-                if (webRequest.result == UnityWebRequest.Result.Success)
+                using (UnityWebRequest webRequest = UnityWebRequest.Get(uri))
                 {
-                    try
+                    webRequest.timeout = TIMEOUT_SECONDS;
+                    yield return webRequest.SendWebRequest();
+                    if (webRequest.result == UnityWebRequest.Result.Success)
                     {
-                        var json = JsonConvert.DeserializeObject<T>(webRequest.downloadHandler.text);
+                        try
+                        {
+                            var json = JsonConvert.DeserializeObject<T>(webRequest.downloadHandler.text);
 
-                        OnDownloadComplete?.Invoke(json);
+                            OnDownloadComplete?.Invoke(json);
+                        }
+
+                        catch (Exception e)
+                        {
+                            OnError?.Invoke();
+                            Plugin.log.Error($"Error processing json from {uri}: {e.Message}");
+                        }
+
+                        yield break;
                     }
 
-                    catch (Exception e)
+                    // Connection failures and server errors are usually temporary, anything else won't be fixed by retrying
+                    bool canRetry = webRequest.result == UnityWebRequest.Result.ConnectionError || webRequest.responseCode >= 500;
+                    if (!canRetry || attempt == MAX_ATTEMPTS)
                     {
                         OnError?.Invoke();
-                        Plugin.log.Error($"Error processing json: {e.Message}");
+                        Plugin.log.Error($"Error downloading {uri} (attempt {attempt}/{MAX_ATTEMPTS}): {webRequest.error}");
+                        yield break;
                     }
+
+                    Plugin.log.Warn($"Failed to download {uri} (attempt {attempt}/{MAX_ATTEMPTS}), retrying: {webRequest.error}");
                 }
-                else
-                {
-                    OnError?.Invoke();
-                    Plugin.log.Error($"Error downloading pp data: {webRequest.error}");
-                    throw new WebException();
-                }
+
+                yield return new WaitForSecondsRealtime(RETRY_DELAY_SECONDS * attempt);
             }
         }
     }
